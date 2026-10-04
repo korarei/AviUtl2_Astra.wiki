@@ -16,7 +16,7 @@ local description = "Line1\nLine2" --text@_:説明,_
 local custom = { 1, 2, 3 } --value@_:カスタム値,_
 ```
 
-size と active は次のようとなる．
+size と active は次のようになる．
 
 ```lua
 --track@size:サイズ,0,500,100,1
@@ -25,7 +25,7 @@ size と active は次のようとなる．
 
 元の `local size = ...` という宣言は出力に残らない．GUI のプロパティから供給される変数を後続のコードで使用する．`@` の後の `_` は変数名へ，初期値の位置にある `_` は代入値へ補完される．
 
-明示した変数名が代入先と異なる場合，明示した初期値が代入値と一致しない場合はエラーである．テーブルフィールドへの代入や，宣言に付けた data / hide アノテーションもエラーである．
+明示した変数名が代入先と異なる場合，明示した初期値が代入値と一致しない場合はエラーである．テーブルフィールドへの代入や，宣言に付与された data / hide アノテーションもエラーとなる．
 
 ## 2 系の主な形式
 
@@ -33,11 +33,11 @@ size と active は次のようとなる．
 
 | 種類 | 例・検証 |
 | :--- | :--- |
-| track | `--track@size:サイズ,0,500,100,1`．最小値・最大値・初期値・刻みが必要 |
+| track | `--track@size:サイズ,0,500,100`．最小値・最大値・初期値が必要．刻みは省略可能で，既定値は `0.1` |
 | check | `--check@active:有効,true`．初期値は `true` / `false` / `0` / `1` |
 | checksection | `--checksection@active:詳細,true,false`．引数は真偽値 |
 | select | `--select@mode:モード=1,通常=1,加算=2`．項目の整数値は一意で，初期値が含まれる必要がある |
-| color | `--color@color:色,0xffffff`．値は `0` から `0xffffff` |
+| color | `--color@color:色,0xffffff`．値は `nil` または `0` から `0xffffff` |
 | file / folder | `--file@image:画像` / `--folder@directory:フォルダー`．追加引数なし |
 | font / figure / string / text | `--string@title:タイトル,Default`．初期値を 1 つ指定 |
 | value | `--value@custom:設定,{1,2,3}`．値の指定が必要 |
@@ -58,7 +58,9 @@ file / folder に付けた文字列の代入は検証されるが，その代入
 --color:0xffffff
 ```
 
-track0 ～ track3，check0，color，file，param，dialog を検証する．color は表示名ではなく整数を指定する．2 系 ( tra2 を除く ) で従来形式を使うと警告となる．
+track0 ～ track3，check0，color，file，param，dialog を検証する．`.scn` の track は track0・track1 のみ，旧形式の刻みは `1`・`0.1`・`0.01` に限られる．color は表示名ではなく整数を指定する．param は Shift_JIS で 255 byte 以下，dialog は最大 16 項目で，`/chk`・`/col`・`/fig` は各 4 項目までである．
+
+2 系 (tra2 を除く) でも従来形式を認識して検証し，使用時には警告する．2 系の color は従来形式でも `nil` を使用できる．
 
 ## トラックバースクリプト
 
@@ -87,7 +89,7 @@ effect.name=
 サイズ=
 ```
 
-テンプレートの値は空である．表示名が自動翻訳されることはない．バンドルの場合のセクションは `[Glow@MyEffects]` と `[Tips.Glow@MyEffects]` のようとなる．tra2 は表示用のセクションだけで Tips を生成しない．
+テンプレートの値は空である．表示名が自動翻訳されることはない．バンドルの場合のセクションは `[Glow@MyEffects]` と `[Tips.Glow@MyEffects]` のようになる．tra2 は表示用のセクションのみを生成し，Tips セクションは生成しない．
 
 生成先は `build/<ID>/<debug|release>/Default.<ビルド名>.aul2` である．このファイルは翻訳ファイルを作成するためのひな形であり，ビルド成果物として自動登録されない．
 

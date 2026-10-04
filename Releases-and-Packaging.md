@@ -1,6 +1,8 @@
 # リリースとパッケージ
 
-`[releases.<ID>]` ( 別名 `[release.<ID>]` ) に配布構成を定義する．`astra release [ID]` は Release モードで依存ビルドを実行し，`dist/<ID>/` に ZIP とリリースノートを生成する．
+`[releases.<ID>]` (別名 `[release.<ID>]`) に配布構成を定義する．`astra release [ID]` は Release モードで依存ビルドを実行し，`dist/<ID>/` に ZIP とリリースノートを生成する．
+
+ID は省略できる．`astra release` は全リリースを設定順に実行し，`astra release main` は `main` だけを実行する．
 
 ## 基本構成
 
@@ -41,7 +43,7 @@ package と notes はそれぞれ独立している．package を省略したリ
 
 depends で `"build:effects"` または `{ build = "effects" }` を指定するとビルドを呼び出す．`"prepare"` / `"task:prepare"` / `{ task = "prepare" }` はタスクである．同じ release コマンド内では，同じビルドの成果物を再利用する．無効なビルドは警告してスキップするため，その成果物を参照すればエラーとなる．
 
-depends の成功後は，パッケージ・ノート処理が失敗しても finally を実行する．depends の失敗時には finally を実行しない．
+depends が成功した後は，パッケージやノートの処理が失敗しても finally が実行される．depends の失敗時には finally は実行されない．
 
 ## package
 
@@ -56,7 +58,7 @@ depends の成功後は，パッケージ・ノート処理が失敗しても fi
 | `license` | ライセンス表示 |
 | `website` | Web サイト |
 | `report_issue` | 問い合わせ先．別名 `report-issue` / `issues` |
-| `contents` | 内容の表または表配列．別名 `content` |
+| `contents` | 内容のテーブルまたはテーブル配列．別名 `content` |
 
 `uninstall-subdirectory-files` も使用できる．version と authors は project から引き継ぐ情報で，package に直接指定する設定フィールドではない．
 
@@ -80,7 +82,7 @@ au2pkg の contents の先頭ディレクトリは `Plugin`，`Script`，`Langua
 
 ビルド成果物はファイル・ディレクトリ名を維持して dir の下に配置する．ローカル path は一致したファイルを名前だけで dir の下へ配置し，ディレクトリ自体はスキップする．例えば assets 配下のファイルをまとめるなら `assets/**/*` のようなパターンを使用する．同名ファイルが衝突する構成はエラーである．
 
-URL は HTTP / HTTPS に対応する．ZIP の展開は `extract = true` を明示した場合だけ行う．`pick` ( 別名 `picker` ) には `extract = true` が必要である．選択に一致するファイルがない場合や，ZIP 内の危険なパス・競合するエントリはエラーである．
+URL は HTTP / HTTPS に対応する．ZIP の展開は `extract = true` を明示した場合だけ行う．`pick` (別名 `picker`) には `extract = true` が必要である．選択に一致するファイルがない場合や，ZIP 内の危険なパス・競合するエントリはエラーである．
 
 生成ファイルの encoding は UTF-8 が既定で，newline を `"lf"` / `"crlf"` に指定できる．newline を省略した場合も入力の CRLF / CR は LF に正規化される．filename は単一のファイル名である．
 
@@ -93,7 +95,7 @@ filename = "RELEASE_NOTES.md"
 encoding = "utf-8"
 ```
 
-encoding は changelog の入力文字コードである．出力は UTF-8 である．ノートは ZIP 内ではなく `dist/<ID>/` に別ファイルとして書き出す．
+encoding は changelog の入力文字コードである．出力は UTF-8 である．ノートは ZIP 内ではなく `dist/<ID>/` に別ファイルとして出力される．
 
 `Changelog` / `Change Log` / `更新履歴` / `改版履歴` の見出し内で，最初のバージョン項目の本文を抽出する．`project.version` と一致する項目を検索する処理ではない．
 

@@ -9,7 +9,7 @@ astra init my-effects --name MyEffects
 cd my-effects
 ```
 
-`astra.toml` には `version = 2` と `[project].name` が生成される．`.gitignore` と `.gitattributes` は存在しない場合だけ生成される．`astra.toml` が既にある場合はエラーとなる．ソースやビルド・配布構成は自動生成されない．
+`astra.toml` には `version = 2` と `[project].name` が生成される．`.gitignore` と `.gitattributes` は存在しない場合だけ生成される．生成される `.gitignore` は出力先やキャッシュと `.env` / `.env.*` を除外し，`.env.example` は除外しない．ソースやビルド・配布構成は自分で追加する．
 
 ## 設定ファイル
 
@@ -66,10 +66,10 @@ obj.ox = obj.ox + t
 
 ```powershell
 astra build
-astra build main --release
+astra build --release
 ```
 
-最初のコマンドは Debug，次は Release である．上の設定では以下のファイルが生成される．
+ID は省略でき，指定モードで有効な全ビルドを実行する．最初は Debug，次は Release である．`main` だけを指定する場合は `astra build main` とする．上の設定では以下のファイルが生成される．
 
 ```text
 build/main/debug/MyEffects.anm2
@@ -93,7 +93,7 @@ Windows で AviUtl ExEdit2 の専用環境を `.astra/runtime/aviutl2/` に構�
 ## 配布
 
 ```powershell
-astra release main
+astra release
 ```
 
-Release ビルドを行い，`dist/main/MyEffects.au2pkg.zip` を生成する．ファイル名の既定値はパッケージ ID ではなく `project.name` に基づく．
+ID を省略すると全リリースを実行する．上の設定では Release ビルドを行い，`dist/main/MyEffects.au2pkg.zip` を生成する．`main` だけを指定する場合は `astra release main` とする．

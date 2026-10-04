@@ -1,6 +1,6 @@
 # タスク
 
-`[tasks.<ID>]` ( 別名 `[task.<ID>]` ) に外部コマンドを定義し，`astra run <ID>` で実行する．作業ディレクトリは `astra.toml` があるプロジェクトルートである．
+`[tasks.<ID>]` (別名 `[task.<ID>]`) に外部コマンドを定義し，`astra run <ID>` で実行する．作業ディレクトリは `astra.toml` があるプロジェクトルートである．
 
 ```toml
 [defaults.run]
@@ -33,8 +33,8 @@ astra run inspect
 | `shell` | 文字列，省略可能 | タスク固有のシェル |
 | `depends` | タスク指定または配列，空 | 先に実行するタスク |
 | `finally` | タスク指定または配列，空 | 本体の後に実行するタスク |
-| `vars` | 表，空 | ローカル文字列変数 |
-| `env` | 表，空 | 子プロセスの環境変数 |
+| `vars` | テーブル，空 | ローカル文字列変数 |
+| `env` | テーブル，空 | 子プロセスの環境変数 |
 | `hide` | bool，`false` | CLI から直接実行できないタスクにする |
 
 別名は `dependencies`，`variables`，`environment`，`hidden` である．`hide = true` でも依存関係や finally からは実行できる．
@@ -57,9 +57,9 @@ shell = "pwsh"
 run = "Write-Host '完了'"
 ```
 
-詳細形式の `task` には ID を直接指定する．渡された vars は呼び出し先の親スコープとなり，呼び出し先自身の vars が同名ならそちらが優先する．ただし CLI の `--define` は最優先である．env の優先順位は[設定ファイル](Configuration)を参照されたい．
+詳細形式の `task` には ID を直接指定する．渡された vars は呼び出し先の親スコープとなり，呼び出し先自身の vars が同名ならそちらが優先される．ただし CLI の `--define` は最優先である．env の優先順位は[設定ファイル](Configuration)を参照されたい．
 
-タスクの depends / finally が呼べるのはタスクである．`build:main` をビルド呼び出しとして解釈するのはリリースの depends だけである．
+タスクの depends / finally で呼び出せるのはタスクのみである．`build:main` をビルド呼び出しとして解釈するのはリリースの depends だけである．
 
 ## 実行順序と失敗
 
@@ -74,14 +74,14 @@ Write-Host $message
 """
 ```
 
-run が失敗すると残りの run を止め，finally は実行する．finally の各呼び出しも，1 つが失敗しても残りを試みる．depends が失敗すると本体と finally は実行しない．循環依存はエラーである．依存タスクは呼ばれるたびに実行され，共通依存の自動的な実行省略はない．
+run が失敗した場合は後続の run の実行を中断するが，finally は実行される．finally の各呼び出しも，1 つが失敗しても残りの呼び出しを継続する．depends が失敗した場合は本体および finally は実行されない．循環依存はエラーである．依存タスクは呼ばれるたびに実行され，共通依存の自動的な実行省略はない．
 
 ## シェル
 
-タスクの shell，`defaults.run.shell` の順に使用する．どちらもなければ Windows は `cmd /d /s /c`，それ以外は `sh -e -c` で実行する．
+タスクの shell，`defaults.run.shell` の順に優先して使用される．どちらも指定されていない場合は，Windows では `cmd /d /s /c`，それ以外では `sh -e -c` で実行される．
 
 明示指定に対応するシェルは `pwsh`，Windows の `powershell` / `cmd`，`bash`，`zsh`，`fish`，`csh` / `tcsh`，`nu`，`sh` / `dash` / `ash` / `ksh` である．各シェルの実行ファイルが必要である．
 
-明示指定時はシステムの一時ディレクトリへスクリプトを作成して実行する．PowerShell 系は厳格モードと `$ErrorActionPreference = 'Stop'` を設定し，pwsh では `$PSNativeCommandUseErrorActionPreference = $true` も設定する．コマンド失敗や非ゼロの終了コードはタスクのエラーとして扱う．
+明示指定時はシステムの一時ディレクトリへスクリプトを作成して実行する．PowerShell 系は厳格モードと `$ErrorActionPreference = 'Stop'` を設定し，pwsh では `$PSNativeCommandUseErrorActionPreference = $true` も設定する．コマンド失敗や非ゼロの終了コードはタスクのエラーとして扱われる．
 
 実装: `src/task.rs`，`src/config.rs`．

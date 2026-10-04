@@ -1,6 +1,6 @@
 # ビルド設定
 
-`[builds.<ID>]` ( 別名 `[build.<ID>]` ) に構成を定義する．スクリプト・ INI は内蔵プリプロセッサで生成し，ネイティブバイナリはタスクで外部コンパイラを呼び出す．
+`[builds.<ID>]` (別名 `[build.<ID>]`) に構成を定義する．スクリプトや INI は内蔵プリプロセッサで生成し，ネイティブバイナリはタスクで外部コンパイラを呼び出す．
 
 ## 出力とターゲット
 
@@ -16,9 +16,13 @@ targets = [
 ```
 
 ```powershell
+astra build
+astra build --release
 astra build effects
 astra build effects --release
 ```
+
+ID は省略できる．`astra build` は Debug，`astra build --release` は Release で，そのモードで有効な全ビルドを設定順に実行する．ID を指定した場合は，その構成だけを実行する．
 
 出力は `build/effects/debug/@MyEffects.anm2` または `build/effects/release/@MyEffects.anm2` である．複数のスクリプトをターゲット順に結合し，各ターゲットの先頭に `@Glow`，`@Blur` のヘッダーを付ける．
 
@@ -30,18 +34,18 @@ astra build effects --release
 | :--- | :--- | :--- |
 | `name` | 文字列，`project.name` | 出力ファイルの名前部分 |
 | `suffix` | 文字列，省略可能 | 空でない targets がある場合は必須．`anm2` も `.anm2` に補完 |
-| `targets` | 単一の表または表配列 | 入力ターゲット．別名 `target` |
-| `enabled` | bool / 文字列 / 表，有効 | 実行するモードを選択 |
+| `targets` | 単一のテーブルまたはテーブル配列 | 入力ターゲット．別名 `target` |
+| `enabled` | bool / 文字列 / テーブル，有効 | 実行するモードを選択 |
 | `newline` | 文字列，`"crlf"` | `crlf` / `lf` または実際の改行文字 |
 | `include_dirs` | 文字列または文字列配列 | 共通の include 検索先．別名 `include-dirs` |
-| `vars` | 表 | ビルドのローカル文字列変数 |
+| `vars` | テーブル | ビルドのローカル文字列変数 |
 | `depends` | タスク指定または配列 | ビルド前に実行 |
 | `finally` | タスク指定または配列 | 内蔵ビルド処理の後に実行 |
-| `artifacts` | 文字列または文字列配列 | 自動成果物に追加するパス・ Glob．別名 `artifact` / `outputs` / `output` |
+| `artifacts` | 文字列または文字列配列 | 自動成果物に追加するパスや Glob．別名 `artifact` / `outputs` / `output` |
 
 `depends` には `dependencies`，`vars` には `variables` という別名がある．`name` はディレクトリを含まない単一のファイル名とする．
 
-`enabled` は `true` / `false`，`"all"` / `"debug"` / `"release"`，または `{ debug = true, release = false }` である．表で省略されたモードは有効である．
+`enabled` は `true` / `false`，`"all"` / `"debug"` / `"release"`，または `{ debug = true, release = false }` である．テーブルで省略されたモードは有効である．
 
 ## 各ターゲットのフィールド
 
@@ -73,6 +77,8 @@ Debug が既定で，`BUILD_TYPE = "debug"` と `DEBUG = "1"` が定義される
 
 `BUILD_DIR` は `build/effects` のような ID までのパスである．Debug / Release ディレクトリは含まない．ビルドの `depends` と `finally` の呼び出しにも，これらの予約変数が渡される．
 
+Windows では `BUILD_DIR` / `BUILD_DIRECTORY` の区切り文字は `\` となる．ただし，`artifacts` の展開時は Glob に合わせて `/` となる．
+
 ## 外部コンパイラとの連携
 
 targets を省略し，タスクと artifacts を指定できる．次は，既存の外部ビルドスクリプトが指定先へ `.auf2` を生成する場合の例である．
@@ -97,12 +103,12 @@ dir = "Plugin/MyPlugin"
 sources = "build:plugin"
 ```
 
-`tools/build-plugin.ps1` はユーザー側で用意するファイルである．artifacts の Glob はプロジェクトルートを起点に評価され，ファイル・ディレクトリを登録できる．
+`tools/build-plugin.ps1` はユーザー側で用意するファイルである．artifacts の Glob はプロジェクトルートを起点に評価され，ファイルやディレクトリを登録できる．
 
 ## 依存関係と後処理
 
 ビルドの depends / finally は[タスク呼び出し](Tasks)である．別のビルドを直接呼び出す機能はない．
 
-depends が成功した後，内蔵処理が成功・失敗しても finally を実行する．depends の失敗や構成の検証失敗には finally が実行されない．finally が失敗すればビルドも失敗する．
+depends が成功した後は，内蔵処理の成否にかかわらず finally が実行される．depends の失敗時や構成の検証失敗時には finally は実行されない．finally が失敗した場合はビルドも失敗となる．
 
 実装: `src/build/mod.rs`，`src/build/target.rs`，`src/config.rs`．

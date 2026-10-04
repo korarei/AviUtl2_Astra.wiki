@@ -35,7 +35,9 @@ astra [OPTIONS] [COMMAND]
 | `astra schema` | `--output <PATH>` | JSON Schema を出力．省略時は標準出力 |
 | `astra set-version <VERSION>` | なし | `project.version` を更新 |
 
-`build` は Debug が既定である．`--debug` と `--release` は同時指定できない．無効なビルド ID を明示するとエラーとなる．ID を省略した場合は無効なビルドをスキップする．
+build や release の ID は省略できる．`astra build` は Debug，`astra build --release` は Release で有効な全ビルドを実行し，`astra release` は全リリースを実行する．どちらも設定順に処理し，失敗すると残りを実行せず終了する．構成が未定義の場合はエラーとなる．
+
+`--debug` と `--release` は同時指定できない．指定モードで無効なビルドは，ID の明示時はエラー，省略時はスキップとなる．
 
 ## run のオプション
 
@@ -49,6 +51,9 @@ astra [OPTIONS] [COMMAND]
 これらのオプションはタスク名との同時指定が禁止されている．`run TASK` では AviUtl ExEdit2 を起動しない．`run` は `[astra.run].release` と au2pkg 構成が必要である．
 
 ```powershell
+astra build
+astra build --release
+astra release
 astra build main -d FEATURE enabled
 astra run prepare
 astra run --aviutl2 2.1.7a --release
@@ -63,6 +68,6 @@ astra set-version 1.2.0
 
 `set-version` は前後の空白を除いた空でない文字列を受け付ける．既存の書式・コメントを保持して更新し，Semantic Versioning 形式には限定しない．
 
-`release` は対象の `dist/<ID>/` を作り直する．`clean` とキャッシュ操作の削除範囲は[キャッシュとクリーン](Cache-and-Cleanup)を参照されたい．
+`release` は対象の `dist/<ID>/` を再生成する．`clean` とキャッシュ操作の削除範囲は[キャッシュとクリーン](Cache-and-Cleanup)を参照されたい．
 
 実装: `src/cli.rs`，`src/lib.rs`，各コマンドの `mod.rs`．
