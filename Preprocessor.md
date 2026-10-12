@@ -12,6 +12,8 @@ Astra は Lua スクリプト，インクルードされた HLSL，INI / `.aul2`
 | 検索先から読み込み | `--#include <file>` | `//#include <file>` | `;#include <file>` |
 | 変数定義 | `--#define KEY VALUE` | `//#define KEY VALUE` | `;#define KEY VALUE` |
 | 定義解除 | `--#undef KEY` | `//#undef KEY` | `;#undef KEY` |
+| 初期値の置換 | `--#replace NAME` | `//#replace NAME` | `;#replace NAME` |
+| 次の要素の除去 | `--#omit` | `//#omit` | `;#omit` |
 | 条件開始 | `--#if EXPR` | `//#if EXPR` | `;#if EXPR` |
 | 次の条件 | `--#elif EXPR` | `//#elif EXPR` | `;#elif EXPR` |
 | 定義済み条件 | `--#ifdef KEY` | `//#ifdef KEY` | `;#ifdef KEY` |
@@ -28,15 +30,84 @@ Lua のブロックコメントによる `--[[#define KEY VALUE]]` / `--[[#undef
 
 ソースでは `${NAME}` と `${{ NAME }}` の両方を使用できる．設定ファイルは `${{ NAME }}` だけに対応する．
 
+リテラルとして `${{ NAME }}` を出力したい場合は，エスケープ構文 `$${{ NAME }}` を使用する．展開処理により `${{ NAME }}` へ変換される．
+
 ```lua
 --#define LIMIT 100
 local limit = ${LIMIT}
 local script_name = "${{ SCRIPT_NAME }}"
+local escaped = "$${{ SCRIPT_NAME }}"
 ```
 
 `#define` は文字列変数を登録する．裸の識別子 `LIMIT` を通常のコード内で自動置換する C 形式のマクロではない．明示的なプレースホルダーを使用する．
 
-Lua では文字列・コメント内のプレースホルダーも置換する．引用符や改行のエスケープを自動で行う処理ではないため，代入先の構文に適した値を指定する．見つからない変数の参照はエラーである．予約変数の `#define` は禁止されている．
+Lua では文字列・コメント内のプレースホルダーも置換する．引用符や改行のエスケープを自動で行う処理ではないため，代入先の構文に適した値を指定する．見つからない変数の参照はエラーである．予約変数の `#define` は禁止されている．インクルードの深さには上限が設けられており，過度な入れ子によるスタックオーバーフローを防ぐ．
+
+## 値の置換
+
+`#replace NAME` は，指定した変数の値で直後の宣言・代入値や設定値を置き換える．前後の空白や区切り文字を保持し，エディタ上の構文チェックや静的解析を崩さずに初期値を切り替えることができる．
+
+- Lua / HLSL:
+  - 行コメント (`--#replace NAME` / `//#replace NAME`): 直後の宣言または代入における値を置き換える．代入先や代入値が複数ある場合はエラーとなる．
+  - ブロックコメント (`--[[#replace NAME]]` / `/*#replace NAME*/`): 直後にある単一の式を置き換える．
+- INI:
+  - 直後の設定行の値を置き換える．
+
+対象の変数が見つからない場合や，置換後の式が無効な場合はエラーとなる．ディレクティブと対象文の間に別のディレクティブを記述することはできない．
+
+```lua
+-- 行コメント: 代入値を置換
+--#replace INITIAL_WIDTH
+local width = 640
+
+-- ブロックコメント: 直後の式を置換
+local size = --[[#replace DEFAULT_SIZE]] 100
+```
+
+```ini
+;#replace LOG_LEVEL
+level = debug
+```
+
+## 要素の除去
+
+`#omit` は後続の要素をビルド出力から除去する．
+
+- Lua / HLSL: 直後の文 (関数宣言や制御ブロックを含む 1 文) を除去する．
+- INI: 直後の設定行を除去する．対象がセクション見出し (`[...]`) の場合は，そのセクション全体を除去する．
+
+ディレクティブと対象文の間に別のディレクティブを記述することはできない．
+
+単体テスト用・デバッグ用コードの除去に加え，`#include` と組み合わせることで言語サーバー (LSP) による型注釈・未定義警告の解決にも役立つ．インクルード先で定義されている関数や変数のダミー宣言を `--#omit` で記述しておけば，エディタ上の静的解析を有効化しつつ，ビルド時の二重定義を防ぐことができる．
+
+```lua
+-- インクルード先で定義される関数のダミー宣言（LSPのエラー防止）
+--#omit
+---@type fun(val: number, min: number, max: number): number
+local clamp
+
+--#include "math_utils.lua"
+```
+
+```lua
+-- デバッグ用処理の除去
+--#omit
+local debug_helper = function() end
+
+--#omit
+if not obj then
+    error("obj is not defined")
+end
+```
+
+```ini
+;#omit
+[DebugSection]
+debug_mode = 1
+
+;#omit
+temporary_flag = 0
+```
 
 ## 条件式
 
@@ -49,10 +120,16 @@ CEL で式を評価し，Lua 形式の一部の演算子も変換する．
 | `defined(NAME)` / `defined NAME` | 変数の存在確認 |
 | `nil` | `null` として評価 |
 
-定義値は整数 (十六進数を含む)，真偽値，それ以外は文字列として扱われる．未定義の識別子は整数 `0` である．`DEBUG` の値 `"1"` は式中では整数 `1` になるため，文字列 `"1"` との比較は使用しない．
+変数の値は `${{ NAME }}` (または `${NAME}`) のプレースホルダーを展開して式に埋め込む．単独の識別子 `NAME` は自動で変数値に展開されず，CEL の未定義識別子としてエラーになる．
+
+- `#if VAR`: 未定義識別子としてエラー
+- `#if ${{ VAR }}`: `VAR` が未定義なら変数展開エラー
+- `#if defined(VAR)`: `VAR` が未定義なら `false`
+
+定義値は整数 (十六進数を含む)，真偽値，それ以外は文字列として扱われる．C プリプロセッサや HLSL 本来の `#if` のように「未定義識別子が 0 になる」仕様ではない点に留意されたい (HLSL 本来の `#if` は Astra では展開されず HLSL コンパイラへ渡される)．
 
 ```lua
---#if defined(DEBUG) and DEBUG == 1
+--#if defined(DEBUG) and ${{ DEBUG }} == 1
 obj.load("text", "Debug")
 --#elif defined(NDEBUG)
 obj.load("text", "Release")
@@ -78,11 +155,11 @@ Lua ファイルの include に続く，実装が認識する `require` は，�
 local utils = require("utils")
 ```
 
-モジュール名の末尾は読み込みファイルの名前と一致させる．`utils/init.lua` の場合は親ディレクトリ名 `utils` と一致させる．不一致はエラーである．すべての動的な require を自動でバンドルする機能ではない．
+モジュール名の末尾は読み込みファイルの名前と一致させる．`utils/init.lua` の場合は親ディレクトリ名 `utils` と一致させる．不一致はエラーである．include と require の間には通常のコメントを記述できるが，空行や別の文がある場合は対応付けられず，通常のインクルードとして扱われる．すべての動的な require を自動でバンドルする機能ではない．
 
 ## HLSL
 
-Lua から `.hlsl` を include すると HLSL 用の前処理が実行される．`pixelshader@` または `computeshader@` で始まるブロックコメントはシェーダーブロックとして扱い，内部の `--#include`，条件分岐，変数定義などを処理する．
+Lua から `.hlsl` を include すると HLSL 用の前処理が実行される．`pixelshader@` または `computeshader@` で始まるブロックコメントはシェーダーブロックとして扱い，内部の `--#include`，条件分岐，変数定義などを処理する．キャスト，初期化子，宣言の注釈，D3D11 の Rasterizer Ordered View (ROV) リソース型などの構文も認識する．
 
 ```lua
 --[[pixelshader@psmain:
@@ -128,10 +205,12 @@ obj.pixelshader("psmain")
 
 ### cbuffer の型とパディングの検査
 
-上記のシェーダーブロック本文を検査する．直接記述した HLSL と，Astra の include で取り込んだ HLSL の両方が対象となる．警告には元のファイル名・行・列を表示し，ビルドは停止しない．
+上記のシェーダーブロック本文を検査する．直接記述した HLSL と，Astra の include で取り込んだ HLSL の両方が対象となる．
 
 - `float` 系のスカラー・ベクトル・行列と，`vector<float, N>` / `matrix<float, R, C>` に対応する．非 `float` 型や未対応の型は警告する．
-- 16 byte 境界を考慮し，変数間と配列・行列内部のパディングを byte 数と `float` 換算で警告する．`cbuffer` 末尾の余白は警告しない．
+- `typedef` による型の別名，マクロによる型や配列長の指定，`packoffset` による明示的なオフセット指定を考慮してレイアウトを解析する．HLSL の条件付きコンパイルや行列配置の指定も追跡し，無効な分岐の宣言は除外される．
+- 16 byte 境界を考慮し，変数間や配列・行列内部にパディングが生じる場合は，警告ではなく補足ログ (Info) として必要な `number` と `padding(number)` のスロット並びを表示する．`cbuffer` 末尾の余白は対象外となる．
+- レイアウトが確定できない場合 (未解決の構造体や動的要素など) は詳細ログ (Debug) で報告し，以降のオフセット計算を中断するが，解析可能な宣言の検査や後続の `cbuffer` の検査は継続する．
 - 行列は既定で列優先となる．`#pragma pack_matrix` の指定を展開順に反映し，宣言の `row_major` / `column_major` を優先する．
 
 ```hlsl
@@ -142,9 +221,7 @@ cbuffer Params
 };
 ```
 
-この例では `b` の直前に 4 byte (`float` 1 個分) の余白が生じるため警告する．`float a[2]` や `float2x2` の内部パディングも警告対象となる．
-
-構造体，型の別名，`packoffset`，整数リテラルで確定できない配列長などは解析不能として警告し，以降のオフセット計算を停止する．通常の HLSL 条件分岐や `#include` により配置が未確定になる場合も推測しない．解析可能な宣言の型検査と，後続の別の `cbuffer` の検査は継続する．
+この例では `b` の直前に 4 byte (`padding(number)`) の余白が生じるため，スロット配置情報が補足ログとして報告される．
 
 コメントや Astra の条件分岐で除外された宣言は検査しない．HLSL のブロックコメント内にある `//#` や `#pragma` も処理しないが，プレースホルダーは展開する．通常の HLSL ディレクティブは出力に残し，その展開・評価は HLSL コンパイラに委ねる．
 

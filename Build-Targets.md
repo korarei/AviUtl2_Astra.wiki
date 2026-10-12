@@ -109,6 +109,6 @@ sources = "build:plugin"
 
 ビルドの depends / finally は[タスク呼び出し](Tasks)である．別のビルドを直接呼び出す機能はない．
 
-depends が成功した後は，内蔵処理の成否にかかわらず finally が実行される．depends の失敗時や構成の検証失敗時には finally は実行されない．finally が失敗した場合はビルドも失敗となる．
+depends が成功した後は，内蔵処理の成否にかかわらず finally が実行される．depends の失敗時や構成の検証失敗時には finally は実行されない．本処理と finally タスクがともに失敗した場合は本処理のエラーが優先され，finally の失敗は別途ログへ出力される．
 
 実装: `src/build/mod.rs`，`src/build/target.rs`，`src/config.rs`．

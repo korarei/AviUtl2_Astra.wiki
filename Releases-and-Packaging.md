@@ -41,9 +41,9 @@ changelog = "CHANGELOG.md"
 
 package と notes はそれぞれ独立している．package を省略したリリースも定義できるが，`astra run` には au2pkg の package が必要である．
 
-depends で `"build:effects"` または `{ build = "effects" }` を指定するとビルドを呼び出す．`"prepare"` / `"task:prepare"` / `{ task = "prepare" }` はタスクである．同じ release コマンド内では，同じビルドの成果物を再利用する．無効なビルドは警告してスキップするため，その成果物を参照すればエラーとなる．
+depends で `"build:effects"` または `{ build = "effects" }` を指定するとビルドを呼び出す．詳細形式では `{ build = "effects", vars = { ... } }` のように呼び出しごとの変数を渡すことができる (予約変数の上書きは不可)．`"prepare"` / `"task:prepare"` / `{ task = "prepare" }` はタスクである．同じ release コマンド内では，同じビルドの成果物を再利用する．無効なビルドは警告してスキップするため，その成果物を参照すればエラーとなる．
 
-depends が成功した後は，パッケージやノートの処理が失敗しても finally が実行される．depends の失敗時には finally は実行されない．
+depends が成功した後は，パッケージやノートの処理が失敗しても finally が実行される．depends の失敗時には finally は実行されない．本処理と finally タスクがともに失敗した場合は本処理のエラーが優先され，finally の失敗は別途ログへ出力される．
 
 ## package
 
@@ -75,14 +75,14 @@ au2pkg の contents の先頭ディレクトリは `Plugin`，`Script`，`Langua
 | `"build:effects"` / `{ build = "effects" }` | depends で生成されたビルド成果物 |
 | `"README.md"` / `{ path = "assets/**/*.png" }` | プロジェクトルートから評価するローカル Glob |
 | `"https://example.com/data.zip"` / `"url:https://example.com/data.zip"` | URL のファイル |
-| `{ url = "...", extract = true, pick = "Plugin/**/*.dll" }` | ZIP を展開し，内容を選択 |
+| `{ url = "...", extract = true, picks = ["Plugin/**/*.dll", "data/*.txt"] }` | ZIP を展開し，複数のパターンで内容を選択 |
 | `{ filename = "version.txt", content = "${{ PROJECT_VERSION }}" }` | 文字列からファイルを生成 |
 
 `path:README.md` というプレフィックスは解釈されない．ローカルファイルはパスそのもの，または `{ path = ... }` を使用する．
 
 ビルド成果物はファイル・ディレクトリ名を維持して dir の下に配置する．ローカル path は一致したファイルを名前だけで dir の下へ配置し，ディレクトリ自体はスキップする．例えば assets 配下のファイルをまとめるなら `assets/**/*` のようなパターンを使用する．同名ファイルが衝突する構成はエラーである．
 
-URL は HTTP / HTTPS に対応する．ZIP の展開は `extract = true` を明示した場合だけ行う．`pick` (別名 `picker`) には `extract = true` が必要である．選択に一致するファイルがない場合や，ZIP 内の危険なパス・競合するエントリはエラーである．
+URL は HTTP / HTTPS に対応する．ZIP の展開は `extract = true` を明示した場合だけ行う．`picks` (別名 `pick` / `picker` / `pickers`) には `extract = true` が必要で，単一文字列または配列で複数の取り出しパターンを指定できる．選択に一致するファイルがない場合や，ZIP 内の危険なパス・競合するエントリはエラーである．
 
 生成ファイルの encoding は UTF-8 が既定で，newline を `"lf"` / `"crlf"` に指定できる．newline を省略した場合も入力の CRLF / CR は LF に正規化される．filename は単一のファイル名である．
 

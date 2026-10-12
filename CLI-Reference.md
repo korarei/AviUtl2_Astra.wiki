@@ -10,8 +10,8 @@ astra [OPTIONS] [COMMAND]
 
 | オプション | 意味 |
 | :--- | :--- |
-| `--verbose` | Debug ログを有効化 |
-| `-v, --project-version <VERSION>` | 今回の読み込みで `project.version` を上書き |
+| `-v, --verbose` | Debug ログを有効化 |
+| `--project-version <VERSION>` | 今回の読み込みで `project.version` を上書き |
 | `-d, --define <KEY> <VALUE>` | 設定変数の定義・上書き．繰り返し指定可能 |
 | `-h, --help` | ヘルプ |
 | `-V, --version` | Astra 自体のバージョン |
@@ -57,7 +57,7 @@ astra release
 astra build main -d FEATURE enabled
 astra run prepare
 astra run --aviutl2 2.1.7a --release
-astra release main -v 1.2.0
+astra release main --project-version 1.2.0
 astra schema --output schema.json
 astra set-version 1.2.0
 ```
