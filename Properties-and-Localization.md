@@ -42,7 +42,7 @@ size と active は次のようになる．
 | font / figure / string / text | `--string@title:タイトル,Default`．初期値を 1 つ指定 |
 | value | `--value@custom:設定,{1,2,3}`．値の指定が必要 |
 | data | `--data@buffer:1024`．サイズは `0` から `16000` |
-| group / separator | `--group:詳細,true` / `--separator:区切り` |
+| group / separator | `--group:詳細,true` / `--group@detail:true` / `--separator:区切り` / `--separator@sep:区切り` |
 | script | `--script:LuaJIT`．`Lua` は警告 |
 
 track の数値は有限値で，最小値 ≤ 初期値 ≤ 最大値を満たす必要がある．刻みは `1`，`0.1`，…，`0.000000001` のいずれかである．追加の引数を持つ形式もあるが，引数過多は警告となる．プロパティ名や select の項目名の重複などはエラーである．

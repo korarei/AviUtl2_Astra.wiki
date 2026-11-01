@@ -20,9 +20,9 @@ Astra は Lua スクリプト，インクルードされた HLSL，INI / `.aul2`
 | 未定義条件 | `--#ifndef KEY` | `//#ifndef KEY` | `;#ifndef KEY` |
 | その他の分岐 | `--#else` | `//#else` | `;#else` |
 | 条件終了 | `--#endif` | `//#endif` | `;#endif` |
-| 重複読み込み防止 | 提供しない (下記参照) | `//#pragma once` | `;#pragma once` |
+| 重複読み込み防止 | `--#pragma once` | `//#pragma once` | `;#pragma once` |
 
-Lua の `--#pragma once` は行を除去するだけで，重複読み込みを防止しない．ローカル定義は include したスコープに属するため，別スコープでも必要なら再度 include する．HLSL / INI の once は各前処理インスタンス内で機能する．
+HLSL / INI の once は各前処理インスタンス内で機能する．
 
 Lua のブロックコメントによる `--[[#define KEY VALUE]]` / `--[[#undef KEY]]` も処理される．`pixelshader@` または `computeshader@` で始まるブロックコメント内では，行コメント形式の `--#` ディレクティブを処理する．通常のブロックコメントや長い文字列の内部に記述したディレクティブは処理しない．
 
