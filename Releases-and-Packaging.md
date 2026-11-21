@@ -31,36 +31,36 @@ changelog = "CHANGELOG.md"
 
 ## リリースのフィールド
 
-| フィールド | 内容 |
-| :--- | :--- |
-| `depends` | ビルド・タスクを実行順に指定．別名 `dependencies` |
-| `finally` | パッケージ・ノート処理の後のタスク |
-| `vars` | ローカル文字列変数．別名 `variables` |
-| `package` | 配布内容．省略可能 |
-| `notes` | リリースノート．別名 `release_notes` / `release-notes` |
+| フィールド | 内容 | 別名 |
+| :--- | :--- | :--- |
+| `depends` | ビルド・タスクを実行順に指定 | `dependencies` |
+| `finally` | パッケージ・ノート処理の後のタスク | なし |
+| `vars` | ローカル文字列変数 | `variables` |
+| `package` | 配布内容．省略可能 | なし |
+| `notes` | リリースノート | `release_notes`，`release-notes` |
 
 package と notes はそれぞれ独立している．package を省略したリリースも定義できるが，`astra run` には au2pkg の package が必要である．
 
 depends で `"build:effects"` または `{ build = "effects" }` を指定するとビルドを呼び出す．詳細形式では `{ build = "effects", vars = { ... } }` のように呼び出しごとの変数を渡すことができる (予約変数の上書きは不可)．`"prepare"` / `"task:prepare"` / `{ task = "prepare" }` はタスクである．同じ release コマンド内では，同じビルドの成果物を再利用する．無効なビルドは警告してスキップするため，その成果物を参照すればエラーとなる．
 
-depends が成功した後は，パッケージやノートの処理が失敗しても finally が実行される．depends の失敗時には finally は実行されない．本処理と finally タスクがともに失敗した場合は本処理のエラーが優先され，finally の失敗は別途ログへ出力される．
+depends が成功した後は，パッケージやノートの処理が失敗しても finally が実行される．depends の失敗時には finally は実行されない．本処理と finally タスクがともに失敗した場合は本処理のエラーが優先され，finally の失敗は別途ログへ出力される．リリースの展開時と `finally` タスクの呼び出しでは，予約変数 `RELEASE_ID`・`RELEASE_DIR`・`RELEASE_DIRECTORY` を利用できる．
 
 ## package
 
-| フィールド | 既定値・内容 |
-| :--- | :--- |
-| `filename` | `<project.name>.au2pkg.zip`．ディレクトリを含まない `.zip` ファイル名 |
-| `id` | `project.name` |
-| `name` | `project.name` |
-| `uninstall_subdirectory_files` | `false`．au2pkg のサブフォルダー削除指定 |
-| `information` | au2pkg の通知情報 |
-| `summary` / `description` | 概要・説明 |
-| `license` | ライセンス表示 |
-| `website` | Web サイト |
-| `report_issue` | 問い合わせ先．別名 `report-issue` / `issues` |
-| `contents` | 内容のテーブルまたはテーブル配列．別名 `content` |
+| フィールド | 既定値・内容 | 別名 |
+| :--- | :--- | :--- |
+| `filename` | `<project.name>.au2pkg.zip`．ディレクトリを含まない `.zip` ファイル名 | なし |
+| `id` | `project.name` | なし |
+| `name` | `project.name` | なし |
+| `uninstall_subdirectory_files` | `false`．au2pkg のサブフォルダー削除指定 | `uninstall-subdirectory-files` |
+| `information` | au2pkg の通知情報 | なし |
+| `summary` / `description` | 概要・説明 | なし |
+| `license` | ライセンス表示 | なし |
+| `website` | Web サイト | なし |
+| `report_issue` | 問い合わせ先 | `report-issue`，`issues` |
+| `contents` | 内容のテーブルまたはテーブル配列 | `content` |
 
-`uninstall-subdirectory-files` も使用できる．version と authors は project から引き継ぐ情報で，package に直接指定する設定フィールドではない．
+version と authors は project から引き継ぐ情報で，package に直接指定する設定フィールドではない．
 
 filename が大文字小文字を問わず `.au2pkg.zip` で終わると au2pkg として扱い，ZIP のルートに `package.ini` と `package.txt` を生成する．それ以外の `.zip` は通常 ZIP となり，この 2 ファイルを生成しない．
 

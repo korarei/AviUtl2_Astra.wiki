@@ -11,6 +11,7 @@ astra [OPTIONS] [COMMAND]
 | オプション | 意味 |
 | :--- | :--- |
 | `-v, --verbose` | Debug ログを有効化 |
+| `--config-path <PATH>` | 設定ファイル (`astra.toml`) のパスを指定 |
 | `--project-version <VERSION>` | 今回の読み込みで `project.version` を上書き |
 | `-d, --define <KEY> <VALUE>` | 設定変数の定義・上書き．繰り返し指定可能 |
 | `-h, --help` | ヘルプ |
@@ -18,7 +19,7 @@ astra [OPTIONS] [COMMAND]
 
 `--define` の同一キーの重複，空のキー，予約変数の指定はエラーである．`--project-version` は設定ファイルを書き換えない．ロギングは `RUST_LOG` が有効ならその指定を優先し，ログは標準エラーへ出力する．
 
-`init` と `schema` 以外は，現在のディレクトリから親へ `astra.toml` を探し，見つかったファイルのディレクトリへ移動して処理する．`set-version` は TOML を直接編集し，他のコマンドは設定を読み込んで検証する．
+`init` と `schema` は `--config-path`・`--define`・`--project-version` が指定されても警告を出して無視する．それ以外のコマンドは `--config-path` で指定されたパス（省略時は現在のディレクトリから親へ `astra.toml` を探索）のディレクトリへ移動して処理する．`set-version` は `--define`・`--project-version` を警告して無視したうえで TOML を直接編集し，他のコマンドは設定を読み込んで検証する．
 
 ## コマンド一覧
 

@@ -26,36 +26,37 @@ ID は省略できる．`astra build` は Debug，`astra build --release` は Re
 
 出力は `build/effects/debug/@MyEffects.anm2` または `build/effects/release/@MyEffects.anm2` である．複数のスクリプトをターゲット順に結合し，各ターゲットの先頭に `@Glow`，`@Blur` のヘッダーを付ける．
 
-単一ターゲットなら `@` は付かず，`<ビルド名><suffix>` となる．`.aul2` は複数ターゲットでも `@` やヘッダーを付けず，内容を結合する．
+単一ターゲットなら通常 `@` は付かず `<ビルド名><suffix>` となるが，`bundled = true` (別名 `bundle`) を指定すると単一ターゲットでも `@<ビルド名><suffix>` として出力し，先頭に `@<ターゲット名>` ヘッダーを付ける．`.aul2` はターゲット数や `bundled` の値にかかわらず `@` やヘッダーを付けず，内容を結合する．
 
 ## ビルドのフィールド
 
-| フィールド | 型・既定値 | 内容 |
-| :--- | :--- | :--- |
-| `name` | 文字列，`project.name` | 出力ファイルの名前部分 |
-| `suffix` | 文字列，省略可能 | 空でない targets がある場合は必須．`anm2` も `.anm2` に補完 |
-| `targets` | 単一のテーブルまたはテーブル配列 | 入力ターゲット．別名 `target` |
-| `enabled` | bool / 文字列 / テーブル，有効 | 実行するモードを選択 |
-| `newline` | 文字列，`"crlf"` | `crlf` / `lf` または実際の改行文字 |
-| `include_dirs` | 文字列または文字列配列 | 共通の include 検索先．別名 `include-dirs` |
-| `vars` | テーブル | ビルドのローカル文字列変数 |
-| `depends` | タスク指定または配列 | ビルド前に実行 |
-| `finally` | タスク指定または配列 | 内蔵ビルド処理の後に実行 |
-| `artifacts` | 文字列または文字列配列 | 自動成果物に追加するパスや Glob．別名 `artifact` / `outputs` / `output` |
+| フィールド | 型・既定値 | 内容 | 別名 |
+| :--- | :--- | :--- | :--- |
+| `name` | 文字列，`project.name` | 出力ファイルの名前部分 | なし |
+| `suffix` | 文字列，省略可能 | 空でない targets がある場合は必須．`anm2` も `.anm2` に補完 | なし |
+| `targets` | 単一のテーブルまたはテーブル配列 | 入力ターゲット | `target` |
+| `bundled` | bool，省略可能 | スクリプトで `true` なら単一でも `@` 形式で出力 | `bundle` |
+| `enabled` | bool / 文字列 / テーブル，有効 | 実行するモードを選択 | `enable` |
+| `newline` | 文字列，`"crlf"` | `crlf` / `lf` または実際の改行文字 | なし |
+| `include_dirs` | 文字列または文字列配列 | 共通の include 検索先 | `include-dirs`，`include_directories`，`include-directories` |
+| `vars` | テーブル | ビルドのローカル文字列変数 | `variables` |
+| `depends` | タスク指定または配列 | ビルド前に実行 | `dependencies` |
+| `finally` | タスク指定または配列 | 内蔵ビルド処理の後に実行 | なし |
+| `artifacts` | 文字列または文字列配列 | 自動成果物に追加するパスや Glob | `artifact`，`outputs`，`output` |
 
-`depends` には `dependencies`，`vars` には `variables` という別名がある．`name` はディレクトリを含まない単一のファイル名とする．
+`name` はディレクトリを含まない単一のファイル名とする．複数のスクリプトターゲットを指定している場合は `bundled = false` にできない（`.aul2` は `bundled` に `true` / `false` のどちらも指定できる）．
 
 `enabled` は `true` / `false`，`"all"` / `"debug"` / `"release"`，または `{ debug = true, release = false }` である．テーブルで省略されたモードは有効である．
 
 ## 各ターゲットのフィールド
 
-| フィールド | 既定値 | 内容 |
-| :--- | :--- | :--- |
-| `path` | 必須 | 入力ファイル．Glob ではない |
-| `name` | 入力ファイルの拡張子を除いた名前 | バンドルのヘッダー・識別名 |
-| `encoding` | UTF-8 | 入力の文字コード |
-| `include_dirs` | 空 | ターゲット専用の検索先．共通検索先より先に検索 |
-| `vars` | 空 | ターゲットのローカル変数 |
+| フィールド | 既定値 | 内容 | 別名 |
+| :--- | :--- | :--- | :--- |
+| `path` | 必須 | 入力ファイル．Glob ではない | なし |
+| `name` | 入力ファイルの拡張子を除いた名前 | バンドルのヘッダー・識別名 | なし |
+| `encoding` | UTF-8 | 入力の文字コード | なし |
+| `include_dirs` | 空 | ターゲット専用の検索先．共通検索先より先に検索 | `include-dirs`，`include_directories`，`include-directories` |
+| `vars` | 空 | ターゲットのローカル変数 | `variables` |
 
 入力ファイルが存在しない場合や，指定文字コードで不正なバイト列がある場合はエラーとなる．入力と出力の文字コードは別々に決まる．
 
@@ -75,7 +76,7 @@ ID は省略できる．`astra build` は Debug，`astra build --release` は Re
 
 Debug が既定で，`BUILD_TYPE = "debug"` と `DEBUG = "1"` が定義される．Release は `BUILD_TYPE = "release"` と `NDEBUG = "1"` である．
 
-`BUILD_DIR` は `build/effects` のような ID までのパスである．Debug / Release ディレクトリは含まない．ビルドの `depends` と `finally` の呼び出しにも，これらの予約変数が渡される．
+`BUILD_DIR` は `build/effects` のような ID までのパスである．Debug / Release ディレクトリは含まない．`BUILD_ID`・`BUILD_NAME`・`BUILD_TYPE`・`BUILD_DIR` などの予約変数は，ビルドの `depends` と `finally` の呼び出しにも渡される．`BUILD_TARGET_NAME` は各ターゲット展開時に定義される．
 
 Windows では `BUILD_DIR` / `BUILD_DIRECTORY` の区切り文字は `\` となる．ただし，`artifacts` の展開時は Glob に合わせて `/` となる．
 

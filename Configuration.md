@@ -48,12 +48,12 @@ shell = "pwsh"
 
 ## project
 
-| フィールド | 型 | 内容 |
-| :--- | :--- | :--- |
-| `name` | 文字列，必須 | プロジェクト名．空文字は禁止 |
-| `version` | 文字列，省略可能 | バージョン．指定時は空文字禁止 |
-| `authors` | 文字列または文字列配列 | 作者．別名 `author` |
-| `requires_aviutl2` | 文字列または整数 | AviUtl ExEdit2 の要求バージョン．別名 `requires-aviutl2` |
+| フィールド | 型 | 内容 | 別名 |
+| :--- | :--- | :--- | :--- |
+| `name` | 文字列，必須 | プロジェクト名．空文字は禁止 | なし |
+| `version` | 文字列，省略可能 | バージョン．指定時は空文字禁止 | なし |
+| `authors` | 文字列または文字列配列 | 作者 | `author` |
+| `requires_aviutl2` | 文字列または整数 | AviUtl ExEdit2 の要求バージョン | `requires-aviutl2` |
 
 `requires_aviutl2` はランタイム導入時に下回ると警告を出す値であり，起動バージョンを自動選択する指定ではない．
 
@@ -61,15 +61,15 @@ shell = "pwsh"
 
 ## astra と defaults
 
-| フィールド | 既定値 | 内容 |
-| :--- | :--- | :--- |
-| `astra.build_dir` | `"build"` | ビルドの出力ルート |
-| `astra.dist_dir` | `"dist"` | リリースの出力ルート |
-| `astra.requires_astra` | なし | SemVer の要求式．例: `">=0.7.0"` |
-| `astra.run.release` | なし | 動作確認に使うリリース ID |
-| `defaults.run.shell` | OS の既定処理 | タスクの既定シェル |
+| フィールド | 既定値 | 内容 | 別名 |
+| :--- | :--- | :--- | :--- |
+| `astra.build_dir` | `"build"` | ビルドの出力ルート | `build-dir`，`build_directory`，`build-directory` |
+| `astra.dist_dir` | `"dist"` | リリースの出力ルート | `dist-dir`，`dist_directory`，`dist-directory`，`distribution_dir`，`distribution-dir`，`distribution_directory`，`distribution-directory` |
+| `astra.requires_astra` | なし | SemVer の要求式．例: `">=0.7.0"` | `requires-astra` |
+| `astra.run.release` | なし | 動作確認に使うリリース ID | なし |
+| `defaults.run.shell` | OS の既定処理 | タスクの既定シェル | なし |
 
-`build_dir`，`dist_dir`，`requires_astra` はハイフン形式も受け付ける．出力先にはプロジェクトルートやその親，または `.astra` とその配下を指定することはできない．また，`build_dir` と `dist_dir` が同じパスであったり互いを包含する設定は拒否される．
+出力先にはプロジェクトルートやその親，または `.astra` とその配下を指定することはできない．また，`build_dir` と `dist_dir` が同じパスであったり互いを包含する設定は拒否される．
 
 ## 設定の変数展開
 
@@ -95,13 +95,18 @@ astra build -d ASSETS special-assets
 | `PROJECT_VERSION` | 指定されたプロジェクトバージョン |
 | `PROJECT_AUTHOR` / `PROJECT_AUTHORS` | 作者を `, ` で結合．作者がある場合 |
 | `AVIUTL2_VERSION` | 要求バージョンの数値．要求がある場合 |
+| `BUILD_ID` | ビルド ID．ビルド設定と `depends` / `finally` タスク |
+| `BUILD_NAME` | ビルド名．ビルド設定 (`enabled` 等) と `depends` / `finally` タスク |
+| `BUILD_TARGET_NAME` | ターゲット名．ターゲット設定 (`include_dirs` 等) とソース内 |
 | `BUILD_TYPE` | `debug` または `release`．ビルドとその呼び出しタスク |
 | `BUILD_DIR` / `BUILD_DIRECTORY` | `<build_dir>/<ビルド ID>`．モード名は含まない |
+| `RELEASE_ID` | リリース ID．リリース設定と `finally` タスク |
+| `RELEASE_DIR` / `RELEASE_DIRECTORY` | `<dist_dir>/<リリース ID>`．リリース設定と `finally` タスク |
 | `DEBUG` | Debug ビルド時に `"1"` |
 | `NDEBUG` | Release ビルド時に `"1"` |
-| `SCRIPT_NAME` | ソース前処理時の識別名．単一ならビルド名，複数なら `<ターゲット名>@<ビルド名>` |
+| `SCRIPT_NAME` | ソース前処理時の識別名．単一ならビルド名，複数または `bundled = true` なら `<ターゲット名>@<ビルド名>` |
 
-`SCRIPT_NAME` は `.aul2` ターゲットには自動定義されない．ターゲットの設定フィールドを展開した後に追加されるため，ソースコード内でのみ利用できる．`AVIUTL2_VERSION` は実際に起動中のランタイムのバージョンではない．
+`SCRIPT_NAME` は `.aul2` ターゲットには自動定義されない．`BUILD_TARGET_NAME` と `SCRIPT_NAME` はターゲットの `name` 展開後に追加されるため，ターゲット自身の `include_dirs` / `encoding` やソースコード内で利用できる．`AVIUTL2_VERSION` は実際に起動中のランタイムのバージョンではない．
 
 ## 環境変数と .env
 

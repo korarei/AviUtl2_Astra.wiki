@@ -51,7 +51,7 @@ latest は AviUtl2 Catalog の情報から解決し，本体の ZIP は実装で
 
 初回に本体を展開し，専用の data に初期設定とレイアウトを作成する．本体のバージョン変更時は既存の data を引き継ぐ．
 
-run はリリースの depends を実行し，package.contents の構成に従って data の下にシンボリックリンクを配置する．ZIP を生成してインストールする処理ではない．配置元はビルド成果物やキャッシュである．
+run はリリースの depends を実行し，package.contents の構成に従って data の下にシンボリックリンクを配置する（Windows でシンボリックリンク作成が `OS Error 1314` で失敗する場合は，開発者モードの有効化または管理者権限が必要となる）．ZIP を生成してインストールする処理ではない．配置元はビルド成果物やキャッシュである．
 
 depends が成功した後は，配置の省略時や失敗時にもリリースの finally が実行される．depends が失敗した場合は実行されない．
 
@@ -74,17 +74,6 @@ VT 対応コンソールでは端末の最下行に操作ガイドを表示す�
 
 AviUtl ExEdit2 を閉じると Astra も終了する．`Ctrl+C` / `Ctrl+Break` は監視を中断し，起動したプロセスを停止する．再読み込みも再起動を伴うため，作業内容は事前に保存する．
 
-run の開始時には，同じ専用環境の実行ファイルを使用している既存プロセスに終了を要求する．端末環境では終了待機の残り秒数がカウントダウン表示される．処理中はビルド先・配布先および `.astra` のファイルロック (`.astra-lock`) を保持するため，別の build / release / clean / cache は待機する．
-
-## エラーへの対処
-
-| エラー・状況 | 確認する点 |
-| :--- | :--- |
-| `astra.run.release is not configured` | astra.run.release を設定する |
-| `requires an au2pkg package` | 対象の package.filename を au2pkg 形式にする |
-| シンボリックリンク作成，OS Error 1314 | Windows の開発者モード，または管理者権限 |
-| `refusing to replace existing file or directory` | 配置先に手動配置のファイル・ディレクトリがないか確認する |
-| ロック待機 | 同じプロジェクトの run などが実行中か確認する |
-| ダウンロード失敗 | ネットワーク接続，対象バージョンと配布ファイルの取得可否 |
+run の開始時（同じ専用環境の実行ファイルを使用している既存プロセスがある場合），および実行中の停止・再読み込み時には，終了を要求して最大 30 秒待機する．開始時は端末上に，停止・再読み込み時は VT 対応コンソールの最下行ステータスバーに残り秒数がカウントダウン表示され，30 秒以内に終了しない場合は警告を出して強制終了する．処理中はビルド先・配布先および `.astra` のファイルロック (`.astra-lock`) を保持するため，別の build / release / clean / cache は待機する．
 
 実装: `src/run/mod.rs`，`src/run/runtime.rs`，`src/run/deploy.rs`，`src/run/process.rs`．
